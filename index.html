@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KodingQuest</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;min-height:100vh;
+ background:linear-gradient(135deg,#091226,#211743);
+ color:white;font-family:Arial,sans-serif
+}
+main{max-width:750px;margin:auto}
+header{text-align:center;padding:20px}
+header h1{color:#5ce6df;font-size:35px}
+.card{
+ background:#172440;border:1px solid #405477;
+ border-radius:18px;padding:24px;margin:15px 0
+}
+.hidden{display:none}
+input,select{
+ width:100%;padding:13px;margin:8px 0 16px;
+ border-radius:9px;border:1px solid #7183a5;
+ background:#0c1730;color:white
+}
+button{
+ padding:12px 17px;border:0;border-radius:9px;
+ background:#5ce6df;color:#10172a;
+ font-weight:bold;cursor:pointer;margin:5px
+}
+.secondary,.answer{
+ background:#304365;color:white;border:1px solid #61769c
+}
+.answer{display:block;width:100%;text-align:left;padding:14px}
+button:disabled{opacity:.5}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{
+ background:#0d1831;padding:14px;border-radius:12px;
+ flex:1;min-width:100px
+}
+.stat strong{display:block;font-size:24px;color:#5ce6df;margin-top:8px}
+.bar{height:10px;background:#091226;border-radius:10px;margin:12px 0;overflow:hidden}
+.bar span{display:block;background:#5ce6df;height:100%;width:0}
+.muted{color:#b5c1d9;line-height:1.5}
+.feedback{padding:14px;background:#104047;border-radius:10px;margin-top:12px}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>⚡ KodingQuest</h1>
+<p class="muted">Belajar Coding Melalui Petualangan!</p>
+</header>
+
+<section id="login" class="card">
+<h2>Mulai Petualangan</h2>
+<p class="muted">Masukkan identitas pemainmu.</p>
+<label>Nama pemain</label>
+<input id="nama" placeholder="Nama kamu">
+<label>Pilih kelas</label>
+<select id="kelas">
+<option>XI - A</option><option>XI - B</option>
+<option>XI - C</option><option>XI - D</option>
+<option>XI - E</option><option>XI - F</option>
+<option selected>XI - G</option><option>XI - H</option>
+</select>
+<button onclick="login()">Masuk ke KodingQuest →</button>
+</section>
+
+<section id="dashboard" class="card hidden">
+<div class="row">
+<div><h2>Halo, <span id="player"></span>!</h2>
+<p id="className" class="muted"></p></div>
+<h3 id="levelBadge">Level 1</h3>
+</div>
+<div class="stats">
+<div class="stat">Total XP<strong id="xp">0</strong></div>
+<div class="stat">Jawaban benar<strong id="correct">0</strong></div>
+<div class="stat">Level<strong id="level">1</strong></div>
+</div>
+<p>Progres level: <span id="progressText">0/100 XP</span></p>
+<div class="bar"><span id="progress"></span></div>
+<button onclick="startQuiz()">Mulai Belajar ✦</button>
+<button class="secondary" onclick="leaderboard()">Papan Peringkat</button>
+<button class="secondary" onclick="logout()">Ganti Pemain</button>
+</section>
+
+<section id="quiz" class="card hidden">
+<div class="row">
+<b id="number">Pertanyaan 1/10</b><b>+20 XP</b>
+</div>
+<div class="bar"><span id="quizProgress"></span></div>
+<h3 id="question"></h3>
+<div id="answers"></div>
+<div id="feedback" class="feedback hidden"></div>
+<button id="next" disabled onclick="nextQuestion()">Lanjut →</button>
+<button class="secondary" onclick="dashboard()">Dashboard</button>
+</section>
+
+<section id="result" class="card hidden">
+<h2>Quest Selesai! 🎉</h2>
+<p id="resultText"></p>
+<div class="stats">
+<div class="stat">XP didapat<strong id="earned">0</strong></div>
+<div class="stat">Jawaban benar<strong id="score">0</strong></div>
+</div>
+<button onclick="startQuiz()">Main Lagi</button>
+<button class="secondary" onclick="dashboard()">Dashboard</button>
+</section>
+
+<section id="ranking" class="card hidden">
+<h2>🏆 Papan Peringkat</h2>
+<div id="rankingList"></div>
+<p class="muted">Peringkat tersimpan pada browser perangkat ini.</p>
+<button onclick="dashboard()">Kembali</button>
+</section>
+</main>
+
+<script>
+const questions=[
+["Apa kepanjangan HTML?",["HyperText Markup Language","HighText Machine Language","HyperTool Multi Language","Home Tool Markup Language"],0,"HTML menyusun struktur halaman web."],
+["Tag untuk membuat paragraf?",["<h1>","<p>","<img>","<br>"],1,"Tag p digunakan untuk paragraf."],
+["CSS digunakan untuk?",["Mengatur tampilan","Menyimpan database","Mengirim email","Menghapus browser"],0,"CSS mengatur warna dan tata letak."],
+["Bahasa untuk membuat web interaktif?",["JavaScript","Photoshop","Excel","PowerPoint"],0,"JavaScript membuat halaman interaktif."],
+["Deklarasi variabel yang benar?",["let nama = 'Ayu';","variable nama","nama let","int nama"],0,"let digunakan untuk membuat variabel."],
+["Fungsi console.log()?",["Menampilkan pesan di console","Mengubah warna","Membuat gambar","Menutup tab"],0,"console.log menampilkan informasi."],
+["Tipe data benar atau salah?",["String","Boolean","Array","Object"],1,"Boolean memiliki nilai true dan false."],
+["Komentar satu baris JavaScript?",["<!-- -->","//","#","**"],1,"Gunakan dua garis miring."],
+["Array digunakan untuk?",["Menyimpan kumpulan nilai","Mengatur font","Membuat Wi-Fi","Mematikan komputer"],0,"Array menyimpan banyak nilai."],
+["Hasil 5 + 3 adalah?",["53","8","15","2"],1,"5 ditambah 3 sama dengan 8."]
+];
+
+let player="",kelas="",index=0,earned=0,score=0,answered=false;
+
+function show(id){
+["login","dashboard","quiz","result","ranking"].forEach(x=>{
+document.getElementById(x).classList.toggle("hidden",x!==id);
+});
+}
+
+function getData(){
+try{return JSON.parse(localStorage.getItem("kodingquest")||"{}")}
+catch(e){return {}}
+}
+
+function profile(){
+return getData()[player+"|"+kelas]||{xp:0,correct:0};
+}
+
+function update(xp,correct){
+let data=getData(),key=player+"|"+kelas;
+let p=data[key]||{xp:0,correct:0,name:player,kelas:kelas};
+p.xp+=xp;p.correct+=correct;
+p.name=player;p.kelas=kelas;
+data[key]=p;
+localStorage.setItem("kodingquest",JSON.stringify(data));
+}
+
+function login(){
+let name=document.getElementById("nama").value.trim();
+if(!name){alert("Masukkan nama terlebih dahulu.");return}
+player=name;
+kelas=document.getElementById("kelas").value;
+dashboard();
+}
+
+function dashboard(){
+let p=profile(),level=Math.floor(p.xp/100)+1;
+let progress=p.xp%100;
+document.getElementById("player").textContent=player;
+document.getElementById("className").textContent="Kelas "+kelas;
+document.getElementById("xp").textContent=p.xp;
+document.getElementById("correct").textContent=p.correct;
+document.getElementById("level").textContent=level;
+document.getElementById("levelBadge").textContent="Level "+level;
+document.getElementById("progressText").textContent=progress+"/100 XP";
+document.getElementById("progress").style.width=progress+"%";
+show("dashboard");
+}
+
+function startQuiz(){
+index=0;earned=0;score=0;
+show("quiz");renderQuestion();
+}
+
+function renderQuestion(){
+answered=false;
+let q=questions[index];
+document.getElementById("number").textContent="Pertanyaan "+(index+1)+"/10";
+document.getElementById("quizProgress").style.width=(index/10*100)+"%";
+document.getElementById("question").textContent=q[0];
+document.getElementById("feedback").classList.add("hidden");
+document.getElementById("next").disabled=true;
+document.getElementById("next").textContent=index===9?"Lihat Hasil →":"Lanjut →";
+let box=document.getElementById("answers");
+box.innerHTML="";
+q[1].forEach((answer,i)=>{
+let b=document.createElement("button");
+b.className="answer";
+b.textContent=String.fromCharCode(65+i)+". "+answer;
+b.onclick=()=>choose(i);
+box.appendChild(b);
+});
+}
+
+function choose(i){
+if(answered)return;
+answered=true;
+let q=questions[index],ok=i===q[2];
+document.querySelectorAll(".answer").forEach((b,j)=>{
+b.disabled=true;
+if(j===q[2])b.style.borderColor="#5ce6df";
+});
+if(ok){
+earned+=20;score++;update(20,1);
+document.getElementById("feedback").innerHTML="<b>Benar! +20 XP</b><br>"+q[3];
+}else{
+document.getElementById("feedback").innerHTML="<b>Belum tepat.</b><br>"+q[3];
+}
+document.getElementById("feedback").classList.remove("hidden");
+document.getElementById("next").disabled=false;
+}
+
+function nextQuestion(){
+if(!answered)return;
+if(index<9){index++;renderQuestion();}
+else finish();
+}
+
+function finish(){
+document.getElementById("earned").textContent=earned;
+document.getElementById("score").textContent=score+"/10";
+document.getElementById("resultText").textContent="Kamu menyelesaikan 10 pertanyaan. Terus berlatih!";
+show("result");
+}
+
+function leaderboard(){
+let data=Object.values(getData()).sort((a,b)=>b.xp-a.xp).slice(0,10);
+let box=document.getElementById("rankingList");
+box.innerHTML="";
+if(!data.length)box.textContent="Belum ada pemain.";
+data.forEach((p,i)=>{
+let row=document.createElement("p");
+row.textContent=(i+1)+". "+p.name+" ("+p.kelas+") — "+p.xp+" XP";
+box.appendChild(row);
+});
+show("ranking");
+}
+
+function logout(){
+player="";kelas="";
+document.getElementById("nama").value="";
+show("login");
+}
+</script>
+</body>
+</html>
